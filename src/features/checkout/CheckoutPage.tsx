@@ -15,10 +15,10 @@ import { PaymentForm } from './components/PaymentForm';
 const CheckoutSummary = () => <div>Summary</div>;
 
 const CheckoutPage = () => {
-    const { data: user } = useMeQuery();
+    const { data: user, isLoading: isUserLoading } = useMeQuery();
     const addressFormRef = useRef<AddressFormRef>(null);
 
-    const { data: addresses } = useGetAddressesQuery(
+    const { data: addresses, isLoading: isAddressesLoading } = useGetAddressesQuery(
         user?.userId != null ? { customerId: user.userId } : skipToken,
     );
 
@@ -49,6 +49,7 @@ const CheckoutPage = () => {
                     <DetailsForm
                         ref={addressFormRef}
                         addresses={addresses}
+                        isLoading={isAddressesLoading || isUserLoading}
                         selectedAddress={selectedAddress}
                         onAddressSelect={setSelectedAddress}
                     />

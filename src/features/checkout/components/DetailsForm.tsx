@@ -10,16 +10,20 @@ import { addressToString } from '../../../utils/addressToString';
 export interface DetailsFormProps {
     ref: Ref<AddressFormRef>;
     addresses: CustomerAddress[] | undefined;
+    isLoading: boolean;
     selectedAddress: string | null;
     onAddressSelect: (address: string | null) => void;
 }
 export const DetailsForm = ({
     ref,
     addresses,
+    isLoading,
     selectedAddress,
     onAddressSelect,
 }: DetailsFormProps) => {
-    return !addresses ? (
+    return isLoading ? (
+        'Loading...'
+    ) : !addresses ? (
         <AddressForm ref={ref} />
     ) : (
         <RadioCard.Root value={selectedAddress} onValueChange={(e) => onAddressSelect(e.value)}>
