@@ -74,6 +74,8 @@ const CheckoutPage = () => {
             handleCarrierChange,
             handlePaymentMethodChange,
             setSelectedAddress,
+            isUserLoading,
+            isAddressesLoading,
         ],
     );
 
