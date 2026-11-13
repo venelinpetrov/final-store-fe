@@ -13,6 +13,8 @@ export interface PaymentFormProps {
 export const PaymentForm = ({ onPaymentMethodChange }: PaymentFormProps) => {
     const { data: paymentMethods, isLoading } = useGetPaymentMethodsQuery();
 
+    const [selectedMethodId, setSelectedMethodId] = useState<Id | null>(null);
+
     const paymentMethodsMap = useMemo(() => {
         return (paymentMethods ?? []).reduce<Record<Id, CustomerPaymentMethod>>(
             (acc, paymentMethod) => {
@@ -23,14 +25,14 @@ export const PaymentForm = ({ onPaymentMethodChange }: PaymentFormProps) => {
         );
     }, [paymentMethods]);
 
-    const [paymentMethod, setPaymentMethod] = useState<CustomerPaymentMethod | null>(null);
+    const paymentMethod =
+        paymentMethodsMap[selectedMethodId ?? paymentMethods?.[0]?.methodId ?? -1] ?? null;
 
     useEffect(() => {
-        if (paymentMethods) {
-            setPaymentMethod(paymentMethods[0]);
+        if (paymentMethods?.length && selectedMethodId === null) {
             onPaymentMethodChange(paymentMethods[0]);
         }
-    }, [paymentMethods, onPaymentMethodChange]);
+    }, [paymentMethods, selectedMethodId, onPaymentMethodChange]);
 
     return isLoading ? (
         <>Loading...</>
@@ -40,9 +42,9 @@ export const PaymentForm = ({ onPaymentMethodChange }: PaymentFormProps) => {
         <RadioCard.Root
             value={String(paymentMethod?.methodId)}
             onValueChange={(e) => {
-                const paymentMethod = paymentMethodsMap[Number(e.value)];
-                setPaymentMethod(paymentMethod);
-                onPaymentMethodChange(paymentMethod);
+                const methodId = paymentMethodsMap[Number(e.value)].methodId;
+                setSelectedMethodId(methodId);
+                onPaymentMethodChange(paymentMethodsMap[methodId]);
             }}
         >
             <RadioCard.Label>Select shipping method</RadioCard.Label>
