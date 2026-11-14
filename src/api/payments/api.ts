@@ -1,3 +1,5 @@
+import type { SetupIntent } from '@stripe/stripe-js';
+
 import type { CustomerPaymentMethod } from '../../types/payments';
 
 import { finalStoreApi } from '../initApi';
@@ -10,9 +12,15 @@ const paymentApi = finalStoreApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        createSetupIntent: build.mutation<SetupIntent, void>({
+            query: () => ({
+                url: '/customer-payment-methods/create-setup-intent',
+                method: 'POST',
+            }),
+        }),
     }),
 });
 
-export const { useGetPaymentMethodsQuery } = paymentApi;
+export const { useGetPaymentMethodsQuery, useCreateSetupIntentMutation } = paymentApi;
 
 export default paymentApi;

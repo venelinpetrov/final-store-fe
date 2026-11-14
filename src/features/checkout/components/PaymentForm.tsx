@@ -5,6 +5,8 @@ import type { Id } from '../../../types/common/identifier';
 import type { CustomerPaymentMethod } from '../../../types/payments';
 
 import { useGetPaymentMethodsQuery } from '../../../api/payments/api';
+import { PaymentProvider } from '../../../components/common/PaymentProvider';
+import { SaveCardForm } from './SaveCardForm';
 
 export interface PaymentFormProps {
     onPaymentMethodChange: (value: CustomerPaymentMethod) => void;
@@ -37,7 +39,9 @@ export const PaymentForm = ({ onPaymentMethodChange }: PaymentFormProps) => {
     return isLoading ? (
         <>Loading...</>
     ) : !paymentMethods?.length ? (
-        <>TODO: Payment form</>
+        <PaymentProvider>
+            <SaveCardForm />
+        </PaymentProvider>
     ) : (
         <RadioCard.Root
             value={String(paymentMethod?.methodId)}
