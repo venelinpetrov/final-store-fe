@@ -1,4 +1,4 @@
-import { HStack, RadioCard } from '@chakra-ui/react';
+import { HStack, RadioCard, Stack } from '@chakra-ui/react';
 import { useEffect, useMemo, useState } from 'react';
 
 import type { Id } from '../../../types/common/identifier';
@@ -38,40 +38,44 @@ export const PaymentForm = ({ onPaymentMethodChange }: PaymentFormProps) => {
 
     return isLoading ? (
         <>Loading...</>
-    ) : !paymentMethods?.length ? (
-        <PaymentProvider>
-            <SaveCardForm />
-        </PaymentProvider>
     ) : (
-        <RadioCard.Root
-            value={String(paymentMethod?.methodId)}
-            onValueChange={(e) => {
-                const methodId = paymentMethodsMap[Number(e.value)].methodId;
-                setSelectedMethodId(methodId);
-                onPaymentMethodChange(paymentMethodsMap[methodId]);
-            }}
-        >
-            <RadioCard.Label>Select shipping method</RadioCard.Label>
-            <HStack align="stretch">
-                {paymentMethods?.map((paymentMethod) => (
-                    <RadioCard.Item
-                        key={paymentMethod.methodId}
-                        value={String(paymentMethod.methodId)}
-                    >
-                        <RadioCard.ItemHiddenInput />
-                        <RadioCard.ItemControl>
-                            <RadioCard.ItemContent>
-                                <RadioCard.ItemText>{paymentMethod.cardBrand}</RadioCard.ItemText>
-                                <RadioCard.ItemDescription>
-                                    ****{paymentMethod.last4}, Exp: {paymentMethod.expMonth} /{' '}
-                                    {paymentMethod.expYear}
-                                </RadioCard.ItemDescription>
-                            </RadioCard.ItemContent>
-                            <RadioCard.ItemIndicator />
-                        </RadioCard.ItemControl>
-                    </RadioCard.Item>
-                ))}
-            </HStack>
-        </RadioCard.Root>
+        <Stack gap={4}>
+            <RadioCard.Root
+                value={String(paymentMethod?.methodId)}
+                onValueChange={(e) => {
+                    const methodId = paymentMethodsMap[Number(e.value)].methodId;
+                    setSelectedMethodId(methodId);
+                    onPaymentMethodChange(paymentMethodsMap[methodId]);
+                }}
+            >
+                <RadioCard.Label>Select shipping method</RadioCard.Label>
+                <HStack align="stretch">
+                    {paymentMethods?.map((paymentMethod) => (
+                        <RadioCard.Item
+                            key={paymentMethod.methodId}
+                            value={String(paymentMethod.methodId)}
+                        >
+                            <RadioCard.ItemHiddenInput />
+                            <RadioCard.ItemControl>
+                                <RadioCard.ItemContent>
+                                    <RadioCard.ItemText>
+                                        {paymentMethod.cardBrand}
+                                    </RadioCard.ItemText>
+                                    <RadioCard.ItemDescription>
+                                        ****{paymentMethod.last4}, Exp: {paymentMethod.expMonth} /{' '}
+                                        {paymentMethod.expYear}
+                                    </RadioCard.ItemDescription>
+                                </RadioCard.ItemContent>
+                                <RadioCard.ItemIndicator />
+                            </RadioCard.ItemControl>
+                        </RadioCard.Item>
+                    ))}
+                </HStack>
+            </RadioCard.Root>
+
+            <PaymentProvider>
+                <SaveCardForm />
+            </PaymentProvider>
+        </Stack>
     );
 };

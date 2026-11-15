@@ -18,9 +18,21 @@ const paymentApi = finalStoreApi.injectEndpoints({
                 method: 'POST',
             }),
         }),
+        savePaymentMethod: build.mutation<void, { setupIntentId: string }>({
+            query: (body) => ({
+                url: '/customer-payment-methods/save-payment-method',
+                method: 'POST',
+                body,
+            }),
+            // invalidatesTags: ['PaymentMethods'],
+        }),
     }),
 });
 
-export const { useGetPaymentMethodsQuery, useCreateSetupIntentMutation } = paymentApi;
+export const {
+    useGetPaymentMethodsQuery,
+    useCreateSetupIntentMutation,
+    useSavePaymentMethodMutation,
+} = paymentApi;
 
 export default paymentApi;

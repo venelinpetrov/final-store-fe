@@ -1,11 +1,15 @@
+import { Button } from '@chakra-ui/react';
 import { PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { useState, type SubmitEventHandler } from 'react';
+
+import { useSavePaymentMethodMutation } from '../../../api/payments/api';
 
 export const SaveCardForm = () => {
     const stripe = useStripe();
     const elements = useElements();
+    const [savePaymentMethod] = useSavePaymentMethodMutation();
 
-    const [, setError] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
     const handleSubmit: SubmitEventHandler<HTMLFormElement> = async (e) => {
@@ -29,23 +33,16 @@ export const SaveCardForm = () => {
                 return;
             }
 
-            if (!setupIntent || typeof setupIntent.payment_method !== 'string') {
-                throw new Error('Invalid payment method.');
+            if (setupIntent?.status !== 'succeeded') {
+                setError('Card setup was not successful.');
+                return;
             }
 
-            const response = await fetch('/api/save-payment-method', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    paymentMethodId: setupIntent.payment_method,
-                }),
-            });
-
-            if (!response.ok) {
-                throw new Error('Unable to save payment method.');
-            }
+            await savePaymentMethod({
+                setupIntentId: setupIntent.id,
+            }).unwrap();
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Something went wrong.');
+            setError(err instanceof Error ? err.message : 'Unable to save payment method.');
         } finally {
             setLoading(false);
         }
@@ -55,11 +52,11 @@ export const SaveCardForm = () => {
         <form onSubmit={handleSubmit}>
             <PaymentElement />
 
-            {/* {error && <div role="alert">{error}</div>}
+            {error && <div role="alert">{error}</div>}
 
-            <button type="submit" disabled={!stripe || !elements || loading}>
+            <Button type="submit" disabled={!stripe || !elements || loading}>
                 {loading ? 'Saving...' : 'Save Card'}
-            </button> */}
+            </Button>
         </form>
     );
 };
