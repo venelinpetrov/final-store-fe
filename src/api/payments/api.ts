@@ -2,6 +2,7 @@ import type { SetupIntent } from '@stripe/stripe-js';
 
 import type { CustomerPaymentMethod } from '../../types/payments';
 
+import { Tag } from '../cacheTags';
 import { finalStoreApi } from '../initApi';
 
 const paymentApi = finalStoreApi.injectEndpoints({
@@ -11,20 +12,23 @@ const paymentApi = finalStoreApi.injectEndpoints({
                 url: '/customer-payment-methods',
                 method: 'GET',
             }),
+            providesTags: [{ type: Tag.PAYMENT_METHOD, id: 'list' }],
         }),
+
         createSetupIntent: build.mutation<SetupIntent, void>({
             query: () => ({
                 url: '/customer-payment-methods/create-setup-intent',
                 method: 'POST',
             }),
         }),
+
         savePaymentMethod: build.mutation<void, { setupIntentId: string }>({
             query: (body) => ({
                 url: '/customer-payment-methods/save-payment-method',
                 method: 'POST',
                 body,
             }),
-            // invalidatesTags: ['PaymentMethods'],
+            invalidatesTags: (_res, err) => (err ? [] : [{ type: Tag.PAYMENT_METHOD, id: 'list' }]),
         }),
     }),
 });

@@ -19,7 +19,7 @@ const cartApi = finalStoreApi.injectEndpoints({
                 url: '/carts',
                 method: 'POST',
             }),
-            invalidatesTags: (_red, err) => (err ? [] : [{ type: Tag.CART }]),
+            invalidatesTags: (_res, err) => (err ? [] : [{ type: Tag.CART }]),
         }),
 
         updateCart: build.mutation<void, { variantId: Id; body: CartUpdate }>({
@@ -28,7 +28,7 @@ const cartApi = finalStoreApi.injectEndpoints({
                 method: 'PUT',
                 body,
             }),
-            invalidatesTags: (_red, err) => (err ? [] : [{ type: Tag.CART }]),
+            invalidatesTags: (_res, err) => (err ? [] : [{ type: Tag.CART }]),
         }),
 
         deleteCartItem: build.mutation<void, { variantId: Id }>({
@@ -36,7 +36,7 @@ const cartApi = finalStoreApi.injectEndpoints({
                 url: `/carts/items/${variantId}`,
                 method: 'DELETE',
             }),
-            invalidatesTags: (_red, err) => (err ? [] : [{ type: Tag.CART }]),
+            invalidatesTags: (_res, err) => (err ? [] : [{ type: Tag.CART }]),
         }),
 
         clearCart: build.mutation<void, { cartId: UUID }>({
@@ -44,7 +44,7 @@ const cartApi = finalStoreApi.injectEndpoints({
                 url: `/carts/${cartId}/items`,
                 method: 'DELETE',
             }),
-            invalidatesTags: (_red, err, { cartId }) =>
+            invalidatesTags: (_res, err, { cartId }) =>
                 err ? [] : [{ type: Tag.CART, id: cartId }],
         }),
 
