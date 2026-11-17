@@ -54,6 +54,7 @@ export const PaymentForm = ({ onPaymentMethodChange }: PaymentFormProps) => {
                         <RadioCard.Item
                             key={paymentMethod.methodId}
                             value={String(paymentMethod.methodId)}
+                            style={{ maxWidth: '33%' }}
                         >
                             <RadioCard.ItemHiddenInput />
                             <RadioCard.ItemControl>

@@ -1,4 +1,4 @@
-import { Button } from '@chakra-ui/react';
+import { Button, Stack } from '@chakra-ui/react';
 import { PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { useState, type SubmitEventHandler } from 'react';
 
@@ -50,13 +50,15 @@ export const SaveCardForm = () => {
 
     return (
         <form onSubmit={handleSubmit}>
-            <PaymentElement />
+            <Stack gap={4}>
+                <PaymentElement />
 
-            {error && <div role="alert">{error}</div>}
+                {error && <div role="alert">{error}</div>}
 
-            <Button type="submit" disabled={!stripe || !elements || loading}>
-                {loading ? 'Saving...' : 'Save Card'}
-            </Button>
+                <Button type="submit" disabled={!stripe || !elements || loading}>
+                    {loading ? 'Saving...' : 'Save Card'}
+                </Button>
+            </Stack>
         </form>
     );
 };
