@@ -24,9 +24,17 @@ const paymentApi = finalStoreApi.injectEndpoints({
 
         savePaymentMethod: build.mutation<void, { setupIntentId: string }>({
             query: (body) => ({
-                url: '/customer-payment-methods/save-payment-method',
+                url: '/customer-payment-methods',
                 method: 'POST',
                 body,
+            }),
+            invalidatesTags: (_res, err) => (err ? [] : [{ type: Tag.PAYMENT_METHOD, id: 'list' }]),
+        }),
+
+        deletePaymentMethod: build.mutation<void, { methodId: number }>({
+            query: ({ methodId }) => ({
+                url: `/customer-payment-methods/${methodId}`,
+                method: 'DELETE',
             }),
             invalidatesTags: (_res, err) => (err ? [] : [{ type: Tag.PAYMENT_METHOD, id: 'list' }]),
         }),
@@ -37,6 +45,7 @@ export const {
     useGetPaymentMethodsQuery,
     useCreateSetupIntentMutation,
     useSavePaymentMethodMutation,
+    useDeletePaymentMethodMutation,
 } = paymentApi;
 
 export default paymentApi;
